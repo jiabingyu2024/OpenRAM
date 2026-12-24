@@ -30,3 +30,6 @@ skywater-pdk/
 sky130_fd_bd_sram/
 docker/openram-ubuntu.log
 ciel/
+
+/deps/
+/release/

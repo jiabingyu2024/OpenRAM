@@ -49,7 +49,11 @@ class sram():
 
         self.name = name
 
-        from openram.modules.sram_1bank import sram_1bank as sram
+        from openram import tech
+        if hasattr(tech, "bank_implementation"):
+            sram = tech.bank_implementation
+        else:
+            from openram.modules.sram_1bank import sram_1bank as sram
 
         self.s = sram(name, sram_config)
 
@@ -98,6 +102,9 @@ class sram():
 
     def save(self):
         """ Save all the output files while reporting time to do it as well. """
+
+        if hasattr(self.s, "save_views"):
+            return self.s.save_views(OPTS.output_path)
 
         # Import this at the last minute so that the proper tech file
         # is loaded and the right tools are selected

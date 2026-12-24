@@ -1,0 +1,18 @@
+{
+  "macro": "OR6_128x8",
+  "rows": 128,
+  "bits": 8,
+  "width": 676.8,
+  "height": 5749.2,
+  "lvs_instances": 12960,
+  "spectre_points": 1,
+  "sha256": {
+    "OR6_128x8.gds": "f67a2005ae5e01d223ed358f7e84d84a9e049ad057b341cb70251f9d45199f2c",
+    "OR6_128x8.lef": "acdf09cb409893113562ca9c1a5808361193a04e8136e531158d8a08ffd9a4ac",
+    "OR6_128x8.sp": "2b23d6a0831d81af8dc30fb79ffff24bc6088b431f66c494066a04b5c7d78f3e",
+    "OR6_128x8.lvs.sp": "2b23d6a0831d81af8dc30fb79ffff24bc6088b431f66c494066a04b5c7d78f3e",
+    "OR6_128x8.v": "993b2fa505d9a8309374ae09432b45eaa730c9f3989e0f9042ee7cce470b654c",
+    "OR6_128x8.lib": "b905062e7cca5e4f0f319c121b57bf25fc9c1dd09b5e5c555411ca8df75279ca",
+    "OR6_128x8.json": "4e51aabfb65e8a4f545ccf9c5f1962afdbc99c306eed014b449de466abef27d9"
+  }
+}
