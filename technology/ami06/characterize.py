@@ -23,6 +23,14 @@ def run(base, load=0.08, slew=0.6, period=100):
         ("r", 0, b),
         ("r", last, a),
         ("i", 0, 0),
+        ("i", last, b),
+        ("i", 0, a),
+        ("w", last, b),
+        ("i", 0, 0),
+        ("i", last, a),
+        ("r", last, b),
+        ("i", last, b),
+        ("i", last, b),
     ]
     wd = base.parent / ("sp_%g_%g" % (slew, load))
     wd.mkdir(exist_ok=True)
@@ -113,11 +121,13 @@ def run(base, load=0.08, slew=0.6, period=100):
         )
 
     out = defaultdict(list)
+    energies = []
     for j, (op, addr, word) in enumerate(ops):
         t = period * j
         y = [at(k, t + period - 1) for k in meta["outputs"]]
         print(op, addr, word, [round(v, 2) for v in y], flush=True)
         power = integrate("Vdd:p", t, t + period - 0.01) * 5000
+        energies.append(power)
         if op == "r":
             assert all((v > 4.5 if (word >> i) & 1 else v < 0.5) for i, v in enumerate(y)), (j, y)
             out["read_pj"].append(power)
@@ -131,7 +141,10 @@ def run(base, load=0.08, slew=0.6, period=100):
         if op == "w" and j:
             out["write_pj"].append(power)
         if op == "i":
-            out["idle_pj"].append(power)
+            if ops[j - 1][0] == "i":
+                out["idle_pj"].append(power)
+            else:
+                out[ops[j - 1][0] + "_recovery_pj"].append(power)
     for k in ["clk0", "csb0", "web0", "addr0_0", "din0_0"]:
         vals = [
             integrate("V" + k + ":p", j * period + 0.5, j * period + 25) * 200
@@ -140,6 +153,17 @@ def run(base, load=0.08, slew=0.6, period=100):
         ]
         out[k + "_pf"] = vals
     summary = {k: max(v) for k, v in out.items() if v}
+    for tag, op in [("r", "read"), ("w", "write")]:
+        # Conservatively add only the excess over steady idle to isolated requests.
+        summary[op + "_pj"] = max(
+            summary[op + "_pj"],
+            max(
+                energies[i - 1] + energies[i] - summary["idle_pj"]
+                for i in range(1, len(ops))
+                if ops[i][0] == "i" and ops[i - 1][0] == tag
+            ),
+        )
+    summary["cycle_pj"] = energies
     summary.update(load=load, slew=slew, period=period)
     (wd / "metrics.json").write_text(json.dumps(summary, indent=2))
     print("SPECTRE_PASS", summary, flush=True)

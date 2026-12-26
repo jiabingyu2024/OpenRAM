@@ -164,7 +164,8 @@ class Bank:
         def dff(g, d, q):
             # positive-edge transmission-gate master and slave
             for i, a, b in [(q + "m", d, q + "mid"), (q + "s", q + "mid", q)]:
-                en = ("clkb", "clk0") if i.endswith("m") else ("clk0", "clkb")
+                clk = ("clk0", "clkb") if q == "csn" else ("gclk", "gclkb")
+                en = clk[::-1] if i.endswith("m") else clk
                 g("TG", a, i, en)
                 g("INV", i, b)
                 g("INV", b, i + "f")
@@ -178,9 +179,9 @@ class Bank:
             # full-swing differential sensing into an SR latch.
             for bl, data in [("bl" + k, "dp" + k), ("br" + k, "dn" + k)]:
                 g("TG", "vdd", bl, ("pre", "preb"))
-                for _ in range(3):
+                for _ in range(2):
                     g("TG", data, bl, ("write", "writeb"))
-            for _ in range(3):
+            for _ in range(2):
                 g("INV", "d" + k, "dn" + k)
                 g("INV", "dn" + k, "dp" + k)
             g("NAND", "bl" + k, "qn" + k, "q" + k)
@@ -197,16 +198,25 @@ class Bank:
             dff(g, d, q)
         g = newrow()
         # Disable write directly from clock, before FF outputs update.
+        # Low-transparent latch holds the selected clock enable through high phase.
+        g("INV", "clk0", "clkb")
+        g("TG", "csb0", "selb", ("clkb", "clk0"))
+        g("INV", "selb", "sel")
+        g("INV", "sel", "selfb")
+        g("TG", "selfb", "selb", ("clk0", "clkb"))
         for _ in range(4):
-            g("INV", "clk0", "clkb")
+            g("NAND", "clk0", "gclkb", "sel")
+            g("INV", "gclkb", "gclk")
+        g = newrow()
         g("NOR", "csn", "canwrite", "wen")
         g("INV", "canwrite", "nowrite")
         for _ in range(4):
             g("NOR", "clk0", "write", "nowrite")
             g("INV", "write", "writeb")
+        # Keep the bitlines charged between requests.
         for _ in range(3):
-            g("INV", "clkb", "pre")
-            g("INV", "pre", "preb")
+            g("NOR", "clk0", "preb", "csn")
+            g("INV", "preb", "pre")
         g = newrow()
         for _ in range(max(2, self.num_rows // 16)):
             g("NOR", "clk0", "en", "csn")
@@ -231,9 +241,19 @@ class Bank:
                 c.bus["an%d" % i] = c.w + 4.8
                 y = name
             c.w += 7.2
-            c.gate("NAND", last or net, name + "n", net)
-            c.gate("INV", name + "n", y)
-            last = y
+            # Alternate complemented partial products, exploiting both address rails.
+            if i < self.addr_size and i % 2:
+                comp = ("an" if (row >> i) & 1 else "a") + str(i)
+                c.gate("NOR", last, y, comp)
+                last = y
+            else:
+                if i == self.addr_size and i % 2:
+                    c.gate("INV", last, name + "p")
+                    last = name + "p"
+                c.gate("NAND", last or net, name + "n", net)
+                last = name + "n"
+                if i == self.addr_size:
+                    c.gate("INV", last, y)
         self.devices(c, "r%d_" % row)
         return c
 
@@ -291,8 +311,8 @@ class Bank:
             | set("b%s%d" % (a, j) for a in "lr" for j in range(self.word_size))
         )
         crossing = sorted((extern | {n for n, v in uses.items() if v > 1}) - {"vdd", "gnd"})
-        self.bus = {n: 12 + i * 3 for i, n in enumerate(crossing)}
-        x0 = 12 + len(crossing) * 3
+        self.bus = {n: 12 + i * 2.4 for i, n in enumerate(crossing)}
+        x0 = 12 + len(crossing) * 2.4
         xb = x0 + self.dec[0].w
         self.W = (
             math.ceil((max(x0 + max(c.w for c in self.periph), xb + self.width) + 6) / 2.4) * 2.4
@@ -415,7 +435,17 @@ class Bank:
         else:
             sweep = [(0.08, 0.6)]
         records = [run(base, l, s) for l, s in sweep]
-        liberty(meta, base, records)
+        bounds = None
+        if self.num_rows == 64 and self.word_size == 8:
+            from openram.aperture import measure, collect, SLEWS
+
+            for slew in SLEWS:
+                measure(base, slew)
+            bounds = collect(base)
+            from openram.pulses import test
+
+            test(base)
+        liberty(meta, base, records, bounds)
         if os.environ.get("AMI06_DIVA", "1") == "1":
             subprocess.run(
                 ["tcsh", OPTS.openram_tech + "verify.csh", self.name, str(base.resolve())],

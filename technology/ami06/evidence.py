@@ -42,6 +42,25 @@ def collect(base, out):
     for ext in [".gds", ".lef", ".sp", ".lvs.sp", ".v", ".lib", ".json"]:
         p = base.with_suffix(ext)
         hashes[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
+    if name == "OR6_64x8":
+        from aperture import collect as capture_bounds, SLEWS
+
+        f = base.with_suffix(".aperture.json")
+        bounds = json.loads(read(f))
+        assert capture_bounds(base) == bounds
+        cp(f, "aperture.json")
+        pulse = base.parent / "pulses"
+        assert "spectre completes with 0 errors" in read(pulse / "log")
+        rows = json.loads(read(pulse / "checks.json"))
+        assert len(rows) == 66 and all(r["ok"] for r in rows if min(r["high"], r["low"]) >= 16)
+        cp(pulse / "checks.json", "pulses.json")
+        cp(pulse / "log", "pulses.log")
+        for slew in SLEWS:
+            p = base.parent / ("capture_%g" % slew)
+            assert "spectre completes with 0 errors" in read(p / "log")
+            cp(p / "log", p.name + ".log")
+            cp(p / "checks.json", p.name + ".json")
+        hashes[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
     record = dict(
         macro=name,
         rows=meta["rows"],

@@ -1,5 +1,5 @@
-\# Program start time:     UTC 2026.12.24 21:40:09.928
-\# Local time: CST (UTC+08:00) 2026.12.24 21:40:09.928
+\# Program start time:     UTC 2026.12.26 18:05:29.447
+\# Local time: CST (UTC+08:00) 2026.12.26 18:05:29.447
 \o Program:		@(#)$CDS: virtuoso version 6.1.8-64b 10/01/2018 20:02 (ip-172-18-22-57) $
 \o Hierarchy:		/opt/EDA/cadence/IC618/tools.lnx86/dfII/
 \o Sub version:		sub-version  IC6.1.8-64b.83  (64-bit addresses)
@@ -14,23 +14,23 @@
 \# Depth of Visual (Root):	24 (24)
 \# Number of Planes Used:	24
 \# X version:		11.0 (vendor release 11704000)
-\# X resource pool:	base 0x400000, mask 0x1fffff (2097151), shift 0
+\# X resource pool:	base 0xa00000, mask 0x1fffff (2097151), shift 0
 \# 			current id 0x0, current max 0x1ffffa (2097146)
 \# Max data seg size:	     unlimited
 \# Max process size:	     unlimited
-\# Initial sbrk value:	        497 MB
-\# Available memory:	    300,637 MB
+\# Initial sbrk value:	        502 MB
+\# Available memory:	    308,128 MB
 \# System memory:	    326,715 MB
-\# Maximum memory size:	    326,522 MB
-\# Max mem available:	    300,941 MB
+\# Maximum memory size:	    326,518 MB
+\# Max mem available:	    308,433 MB
 \# Initial memory used:	        305 MB
 \#        process size:	      1,467 MB
 \# Thread usage limits (effective/default):	maxthreads 1024/1024 maxload 64.00/64.00
 \# Qt version:		5.9.1
 \# Window Manager:	gnome (metacity)
 \# User Name:		u24_yujiabing
-\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_128x8/diva.y9YQeJ
-\# Process Id:		342823
+\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_128x8/diva.0HyuVd
+\# Process Id:		387399
 \o 
 \o COPYRIGHT (C) 1992-2018  CADENCE DESIGN SYSTEMS INC.  ALL RIGHTS RESERVED.
 \o           (C) 1992-2018  UNIX SYSTEMS Laboratories INC.,
@@ -52,7 +52,6 @@
 \o Loading xlUI.cxt 
 \o Loading auCore.cxt 
 \o Loading vhdl.cxt 
-\# Memory report: using         443 MB, process size 1,615 MB at UTC 2026.12.24 21:40:11.150
 \o Loading seismic.cxt 
 \o Loading ci.cxt 
 \o Loading layers.cxt 
@@ -90,6 +89,7 @@
 \o Loading dal.cxt 
 \o Loading awv.cxt 
 \o Loading oasis.cxt 
+\# Memory report: using         441 MB, process size 1,618 MB at UTC 2026.12.26 18:05:31.010
 \o Loading socket.cxt 
 \o Loading analog.cxt 
 \o Loading par.cxt 
@@ -124,14 +124,13 @@
 \o Loading pe.cxt 
 \a _treeSetOpcGUI(t)
 \r t
-\# Memory report: using         548 MB, process size 1,814 MB at UTC 2026.12.24 21:40:15.594
 \o Loading schematic.cxt 
 \o Loading ddui.cxt 
-\# Available memory:        300,262 MB at UTC 2026.12.24 21:40:20.030
-\# Memory report: Maximum memory size now 300,890 MB at UTC 2026.12.24 21:40:20.030
-\# Thread usage report: 66 active threads, active load 1.00 at UTC 2026.12.24 21:40:20.030
+\# Memory report: using         549 MB, process size 1,815 MB at UTC 2026.12.26 18:05:38.218
 \o INFO (SCH-1170): Extracting "OR6_128x8 schematic"
-\# Memory report: using         661 MB, process size 1,928 MB at UTC 2026.12.24 21:40:22.251
+\# Available memory:        307,839 MB at UTC 2026.12.26 18:05:40.413
+\# Memory report: Maximum memory size now 308,429 MB at UTC 2026.12.26 18:05:40.415
+\# Thread usage report: 66 active threads, active load 1.00 at UTC 2026.12.26 18:05:40.415
 \o SCH OR6_128x8 (0 0)
 \o Getting schematic propert bagGetting schematic propert bagLoading drdEdit.cxt 
 \o Loading soi.cxt 
@@ -144,7 +143,8 @@
 \o Loading asst.cxt 
 \o Loading simui.cxt 
 \o Loading hsm.cxt 
-\o Getting layout propert bagGetting layout propert bagExtraction started at Thu Dec 24 21:40:25 2026
+\# Memory report: using         649 MB, process size 1,918 MB at UTC 2026.12.26 18:05:43.025
+\o Getting layout propert bagGetting layout propert bagExtraction started at Sat Dec 26 18:05:43 2026
 \o 
 \o Validating hierarchy instantiation for:
 \o library: CHECK
@@ -183,25 +183,24 @@
 \o flat mode
 \o Full checking.
 \o For layer nChannelTran :
-\o     7504  shapes encountered.
-\o     7504  nmos4 ivpcell NCSU_Analog_Parts devices well formed.
+\o     6720  shapes encountered.
+\o     6720  nmos4 ivpcell NCSU_Analog_Parts devices well formed.
 \o For layer pChannelTran :
-\o     5456  shapes encountered.
-\o     5456  pmos4 ivpcell NCSU_Analog_Parts devices well formed.
+\o     4672  shapes encountered.
+\o     4672  pmos4 ivpcell NCSU_Analog_Parts devices well formed.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
-\o Extraction started.......Thu Dec 24 21:40:25 2026
-\o            completed ....Thu Dec 24 21:40:28 2026
-\o     CPU TIME = 00:00:02  TOTAL TIME = 00:00:03
+\o Extraction started.......Sat Dec 26 18:05:43 2026
+\o            completed ....Sat Dec 26 18:05:45 2026
+\o     CPU TIME = 00:00:02  TOTAL TIME = 00:00:02
 \o *********   Summary of rule violations for cell "OR6_128x8 layout"   *********
 \o    Total errors found: 0
 \o 
 \o saving rep CHECK/OR6_128x8/extracted
 \o Getting layout propert bagGetting layout propert bagLoading techComp.cxt 
-\# Thread usage report: 65 active threads, active load 1.00 at UTC 2026.12.24 21:40:30.258
 \o Getting layout propert bag
-\# Memory report: on exit            705 MB, process size 1,974 MB at UTC 2026.12.24 21:40:30.275
-\# Memory report: peak usage         705 MB, process size 1,974 MB
+\# Memory report: on exit            697 MB, process size 1,966 MB at UTC 2026.12.26 18:05:47.379
+\# Memory report: peak usage         697 MB, process size 1,966 MB

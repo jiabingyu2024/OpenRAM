@@ -1,53 +1,53 @@
 @(#)$CDS: LVS version 6.1.8-64b 10/01/2018 19:50 (ip-172-18-22-57) $
 
-Command line: /opt/EDA/cadence/IC618/tools.lnx86/dfII/bin/64bit/LVS -dir /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8 -l -x/home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/xref.out -t /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/layout /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/schematic
+Command line: /opt/EDA/cadence/IC618/tools.lnx86/dfII/bin/64bit/LVS -dir /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8 -l -x/home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/xref.out -t /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/layout /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/schematic
 Like matching is enabled.
-Creating cross reference file /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/xref.out.
+Creating cross reference file /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/xref.out.
 Using terminal names as correspondence points.
 Compiling Diva LVS rules...
 
-    Net-list summary for /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/layout/netlist
+    Net-list summary for /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/layout/netlist
        count
-        1288            nets
+        1172            nets
         26              terminals
-        1394            pmos
-        1906            nmos
+        1250            pmos
+        1762            nmos
 
-    Net-list summary for /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/schematic/netlist
+    Net-list summary for /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/schematic/netlist
        count
-        1288            nets
+        1172            nets
         26              terminals
-        1394            pmos
-        1906            nmos
+        1250            pmos
+        1762            nmos
 
 
     Terminal correspondence points
-    N1271     N22       addr0_0
-    N1269     N21       addr0_1
-    N1267     N20       addr0_2
-    N1265     N19       addr0_3
-    N1263     N18       addr0_4
-    N1287     N25       clk0
-    N1277     N24       csb0
-    N1275     N17       din0_0
-    N1274     N16       din0_1
-    N1273     N15       din0_2
-    N1272     N14       din0_3
-    N1270     N13       din0_4
-    N1268     N12       din0_5
-    N1266     N11       din0_6
-    N1264     N10       din0_7
-    N1286     N9        dout0_0
-    N1285     N8        dout0_1
-    N1284     N7        dout0_2
-    N1283     N6        dout0_3
-    N1282     N5        dout0_4
-    N1281     N4        dout0_5
-    N1280     N3        dout0_6
-    N1279     N2        dout0_7
-    N1262     N1        gnd!
-    N1276     N0        vdd!
-    N1278     N23       web0
+    N1155     N22       addr0_0
+    N1153     N21       addr0_1
+    N1151     N20       addr0_2
+    N1149     N19       addr0_3
+    N1147     N18       addr0_4
+    N1171     N25       clk0
+    N1161     N24       csb0
+    N1159     N17       din0_0
+    N1158     N16       din0_1
+    N1157     N15       din0_2
+    N1156     N14       din0_3
+    N1154     N13       din0_4
+    N1152     N12       din0_5
+    N1150     N11       din0_6
+    N1148     N10       din0_7
+    N1170     N9        dout0_0
+    N1169     N8        dout0_1
+    N1168     N7        dout0_2
+    N1167     N6        dout0_3
+    N1166     N5        dout0_4
+    N1165     N4        dout0_5
+    N1164     N3        dout0_6
+    N1163     N2        dout0_7
+    N1146     N1        gnd!
+    N1160     N0        vdd!
+    N1162     N23       web0
 
 Devices in the rules but not in the netlist:
         cap nfet pfet nmos4 pmos4
@@ -60,15 +60,15 @@ The net-lists match.
         rewired                 0       0      
         size errors             0       0      
         pruned                  0       0      
-        active                  3300    3300   
-        total                   3300    3300   
+        active                  3012    3012   
+        total                   3012    3012   
 
                                   nets
         un-matched              0       0      
         merged                  0       0      
         pruned                  0       0      
-        active                  1288    1288   
-        total                   1288    1288   
+        active                  1172    1172   
+        total                   1172    1172   
 
                                 terminals
         un-matched              0       0      
@@ -77,7 +77,7 @@ The net-lists match.
         total                   26      26     
 
 
-Probe files from /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/schematic
+Probe files from /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/schematic
 
 devbad.out:
 
@@ -94,7 +94,7 @@ prunedev.out:
 audit.out:
 
 
-Probe files from /home/undergrad24/u24_yujiabing/IC_CAD/or6/release/OR6_32x8/diva.qr8oKx/LVS_OR6_32x8/layout
+Probe files from /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_32x8/diva.516Arv/LVS_OR6_32x8/layout
 
 devbad.out:
 

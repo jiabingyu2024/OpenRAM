@@ -82,11 +82,11 @@ def verilog(m, base):
         v.append("  (negedge clk0 => (%s +: q[%s])) = (0,0);" % (k, k.split("_")[1]))
     for k in m["inputs"][1:]:
         for edge in ("posedge", "negedge"):
-            v.append("  $setuphold(posedge clk0, %s %s, 0, 0);" % (edge,k))
+            v.append("  $setuphold(posedge clk0, %s %s, 0, 0);" % (edge, k))
     base.with_suffix(".v").write_text("\n".join(v + ["endspecify", "endmodule", ""]))
 
 
-def liberty(m, base, records):
+def liberty(m, base, records, bounds=None):
     ss = sorted(set(r["slew"] for r in records))
     ll = sorted(set(r["load"] for r in records))
     lut = {(r["slew"], r["load"]): r for r in records}
@@ -147,8 +147,10 @@ def liberty(m, base, records):
                     % (cond, ref[k + "_pj"])
                 )
         else:
-            # Conservative integration budgets, not pass/fail boundary searches.
-            for mode, value in [("setup", 5), ("hold", 1)]:
+            # Only 64x8 has measured constraints. Other geometries retain estimates.
+            group = "select" if n == "csb0" else "word"
+            for mode, default in [("setup", 5), ("hold", 3)]:
+                value = bounds[group + "_" + mode] if bounds else default
                 data.append(' timing() { related_pin : "clk0"; timing_type : %s_rising;' % mode)
                 for edge in ["rise", "fall"]:
                     data.append('  %s_constraint(scalar) { values("%g"); }' % (edge, value))
