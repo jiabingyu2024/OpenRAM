@@ -1,15 +1,15 @@
-\# Program start time:     UTC 2026.12.26 18:07:14.477
-\# Local time: CST (UTC+08:00) 2026.12.26 18:07:14.477
+\# Program start time:     UTC 2026.12.30 11:48:56.730
+\# Local time: CST (UTC+08:00) 2026.12.30 11:48:56.730
 \o Program:		@(#)$CDS: virtuoso version 6.1.8-64b 10/01/2018 20:02 (ip-172-18-22-57) $
 \o Hierarchy:		/opt/EDA/cadence/IC618/tools.lnx86/dfII/
 \o Sub version:		sub-version  IC6.1.8-64b.83  (64-bit addresses)
-\# Command line:	/opt/EDA/cadence/IC618/tools.lnx86/dfII/bin/64bit/virtuoso -restore /home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/technology/ami06/drc.il -log drc.log
+\# Command line:	/opt/EDA/cadence/IC618/tools.lnx86/dfII/bin/64bit/virtuoso -restore /home/undergrad24/u24_yujiabing/IC_CAD/or6_return_1230_1123/OpenRAM/technology/ami06/drc.il -log drc.log
 \# Host name (type):	edu-srv (x86_64)
 \# Operating system:	Linux 2.6.32-754.el6.x86_64 #1 SMP Tue Jun 19 21:26:04 UTC 2018
 \# Linux /etc/issue:	CentOS release 6.10 (Final)
 \# Linux /etc/issue:	Kernel \r on an \m
-\# X display name (WxH):	:72 (1600x1100)
-\# Available geometry:			TL(0:0) BR(1599:1099)
+\# X display name (WxH):	:72 (1600x1000)
+\# Available geometry:			TL(0:0) BR(1599:999)
 \# X server:			The X.Org Foundation
 \# Depth of Visual (Root):	24 (24)
 \# Number of Planes Used:	24
@@ -18,19 +18,19 @@
 \# 			current id 0x0, current max 0x1ffffa (2097146)
 \# Max data seg size:	     unlimited
 \# Max process size:	     unlimited
-\# Initial sbrk value:	        490 MB
-\# Available memory:	    307,861 MB
+\# Initial sbrk value:	        485 MB
+\# Available memory:	    310,339 MB
 \# System memory:	    326,715 MB
-\# Maximum memory size:	    326,529 MB
-\# Max mem available:	    308,166 MB
+\# Maximum memory size:	    326,535 MB
+\# Max mem available:	    310,644 MB
 \# Initial memory used:	        305 MB
 \#        process size:	      1,467 MB
 \# Thread usage limits (effective/default):	maxthreads 1024/1024 maxload 64.00/64.00
 \# Qt version:		5.9.1
 \# Window Manager:	gnome (metacity)
 \# User Name:		u24_yujiabing
-\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_16x8/diva.AyxAoi
-\# Process Id:		394920
+\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6_return_1230_1123/OpenRAM/release_other/OR6_16x8/diva.oWCQ95
+\# Process Id:		248284
 \o 
 \o COPYRIGHT (C) 1992-2018  CADENCE DESIGN SYSTEMS INC.  ALL RIGHTS RESERVED.
 \o           (C) 1992-2018  UNIX SYSTEMS Laboratories INC.,
@@ -58,7 +58,7 @@
 \o Loading ams.cxt 
 \o Loading cli.cxt 
 \o Loading cle.cxt 
-\o Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.03s.
+\o Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.04s.
 \o Loading NCSU CDK 1.6beta.utah customizations...
 \o setting graphic drfPath to /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/display.drf
 \o loading vars from /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/cdsenv for tool adle
@@ -79,7 +79,6 @@
 \o loading vars from /opt/EDA/setup/IC_Design_F26/cadence/.cdsenv for tool layout
 \o loading vars from /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/cdsenv for tool spectre
 \o loading vars from /opt/EDA/setup/IC_Design_F26/cadence/.cdsenv for tool spectre
-\# Memory report: using         425 MB, process size 1,601 MB at UTC 2026.12.26 18:07:16.077
 \o loading vars from /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/cdsenv for tool spectreVerilog
 \o loading vars from /opt/EDA/setup/IC_Design_F26/cadence/.cdsenv for tool spectreVerilog
 \o loading vars from /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/cdsenv for tool conn2sch
@@ -120,6 +119,7 @@
 \o Welcome, u24_yujiabing, to NCSU CDK1.6beta and UofU-enhanced Cadence... 
 \o Finished with initialization for VLSI, F26.
 \o ************************************************
+\# Memory report: using         450 MB, process size 1,704 MB at UTC 2026.12.30 11:48:59.944
 \p ->
 \o Loading pe.cxt 
 \a _treeSetOpcGUI(t)
@@ -136,7 +136,7 @@
 \o Loading asst.cxt 
 \o Loading simui.cxt 
 \o Loading hsm.cxt 
-\o DRC started at Sat Dec 26 18:07:20 2026
+\o DRC started at Wed Dec 30 11:49:02 2026
 \o 
 \o Validating hierarchy instantiation for:
 \o library: CHECK
@@ -184,14 +184,14 @@
 \o Running layout DRC analysis
 \o Flat mode
 \o Full checking.
-\o DRC started.......Sat Dec 26 18:07:20 2026
-\o     completed ....Sat Dec 26 18:07:20 2026
+\o DRC started.......Wed Dec 30 11:49:02 2026
+\o     completed ....Wed Dec 30 11:49:02 2026
 \o     CPU TIME = 00:00:00  TOTAL TIME = 00:00:00
 \o *********   Summary of rule violations for cell "OR6_16x8 layout"   *********
 \o    Total errors found: 0
 \o 
 \o Getting layout propert bagGetting layout propert bagEND_DRC OR6_16x8 markerShapes=0
-\# Memory report: using         569 MB, process size 1,838 MB at UTC 2026.12.26 18:07:21.773
+\# Memory report: using         598 MB, process size 1,867 MB at UTC 2026.12.30 11:49:04.030
 \o Getting layout propert bag
-\# Memory report: on exit            569 MB, process size 1,838 MB at UTC 2026.12.26 18:07:22.784
-\# Memory report: peak usage         569 MB, process size 1,838 MB
+\# Memory report: on exit            598 MB, process size 1,867 MB at UTC 2026.12.30 11:49:05.047
+\# Memory report: peak usage         598 MB, process size 1,867 MB

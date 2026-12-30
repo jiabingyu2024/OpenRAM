@@ -57,6 +57,8 @@ DEPTH=64 BITS=8 AMI06_GRID=1 python3.6 sram_compiler.py technology/ami06/config.
 
 ## 已验证范围
 
+12 月 30 日重跑了下表五档，proof 中保留有效导入日志。与 2b31e12 的旧记录比较，256×8 的 Liberty 哈希已更新。旧库保持估计为 1 ns，当前源码输出 3 ns，建立估计维持 5 ns。该档 SPICE、GDS 与单点测量未变。64×8 的分组实测约束不受影响。
+
 | 深度 × 位宽 | LVS 器件数 | 延迟表点数 | 记录 |
 |---|---:|---:|---|
 | 16 × 8 | 1682 | 1 | [DRC、LVS、仿真及哈希](proof/OR6_16x8/) |

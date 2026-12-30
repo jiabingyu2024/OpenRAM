@@ -1,5 +1,5 @@
-\# Program start time:     UTC 2026.12.26 18:05:29.447
-\# Local time: CST (UTC+08:00) 2026.12.26 18:05:29.447
+\# Program start time:     UTC 2026.12.30 11:51:58.233
+\# Local time: CST (UTC+08:00) 2026.12.30 11:51:58.233
 \o Program:		@(#)$CDS: virtuoso version 6.1.8-64b 10/01/2018 20:02 (ip-172-18-22-57) $
 \o Hierarchy:		/opt/EDA/cadence/IC618/tools.lnx86/dfII/
 \o Sub version:		sub-version  IC6.1.8-64b.83  (64-bit addresses)
@@ -8,8 +8,8 @@
 \# Operating system:	Linux 2.6.32-754.el6.x86_64 #1 SMP Tue Jun 19 21:26:04 UTC 2018
 \# Linux /etc/issue:	CentOS release 6.10 (Final)
 \# Linux /etc/issue:	Kernel \r on an \m
-\# X display name (WxH):	:72 (1600x1100)
-\# Available geometry:			TL(0:0) BR(1599:1099)
+\# X display name (WxH):	:72 (1600x1000)
+\# Available geometry:			TL(0:0) BR(1599:999)
 \# X server:			The X.Org Foundation
 \# Depth of Visual (Root):	24 (24)
 \# Number of Planes Used:	24
@@ -18,19 +18,19 @@
 \# 			current id 0x0, current max 0x1ffffa (2097146)
 \# Max data seg size:	     unlimited
 \# Max process size:	     unlimited
-\# Initial sbrk value:	        502 MB
-\# Available memory:	    308,128 MB
+\# Initial sbrk value:	        511 MB
+\# Available memory:	    310,302 MB
 \# System memory:	    326,715 MB
-\# Maximum memory size:	    326,518 MB
-\# Max mem available:	    308,433 MB
-\# Initial memory used:	        305 MB
-\#        process size:	      1,467 MB
+\# Maximum memory size:	    326,573 MB
+\# Max mem available:	    310,671 MB
+\# Initial memory used:	        369 MB
+\#        process size:	      1,530 MB
 \# Thread usage limits (effective/default):	maxthreads 1024/1024 maxload 64.00/64.00
 \# Qt version:		5.9.1
 \# Window Manager:	gnome (metacity)
 \# User Name:		u24_yujiabing
-\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6/opt/a/OR6_128x8/diva.0HyuVd
-\# Process Id:		387399
+\o Working Directory:	edu-srv:/home/undergrad24/u24_yujiabing/IC_CAD/or6_return_1230_1123/OpenRAM/release_other/OR6_128x8/diva.10nnKG
+\# Process Id:		253500
 \o 
 \o COPYRIGHT (C) 1992-2018  CADENCE DESIGN SYSTEMS INC.  ALL RIGHTS RESERVED.
 \o           (C) 1992-2018  UNIX SYSTEMS Laboratories INC.,
@@ -58,7 +58,7 @@
 \o Loading ams.cxt 
 \o Loading cli.cxt 
 \o Loading cle.cxt 
-\o Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.04s.
+\o Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.03s.
 \o Loading NCSU CDK 1.6beta.utah customizations...
 \o setting graphic drfPath to /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/display.drf
 \o loading vars from /opt/PDK/ncsu-cdk-1.6.0.beta/cdssetup/cdsenv for tool adle
@@ -89,7 +89,6 @@
 \o Loading dal.cxt 
 \o Loading awv.cxt 
 \o Loading oasis.cxt 
-\# Memory report: using         441 MB, process size 1,618 MB at UTC 2026.12.26 18:05:31.010
 \o Loading socket.cxt 
 \o Loading analog.cxt 
 \o Loading par.cxt 
@@ -98,6 +97,7 @@
 \o Loading caa.cxt 
 \o Loading amps.cxt 
 \o Loading adexlCore.cxt 
+\# Memory report: using         518 MB, process size 1,771 MB at UTC 2026.12.30 11:52:00.095
 \o Loading adexl.cxt 
 \o Loading lx.cxt 
 \o Loading lce.cxt 
@@ -126,11 +126,11 @@
 \r t
 \o Loading schematic.cxt 
 \o Loading ddui.cxt 
-\# Memory report: using         549 MB, process size 1,815 MB at UTC 2026.12.26 18:05:38.218
+\# Memory report: using         618 MB, process size 1,884 MB at UTC 2026.12.30 11:52:07.180
 \o INFO (SCH-1170): Extracting "OR6_128x8 schematic"
-\# Available memory:        307,839 MB at UTC 2026.12.26 18:05:40.413
-\# Memory report: Maximum memory size now 308,429 MB at UTC 2026.12.26 18:05:40.415
-\# Thread usage report: 66 active threads, active load 1.00 at UTC 2026.12.26 18:05:40.415
+\# Available memory:        310,016 MB at UTC 2026.12.30 11:52:09.249
+\# Memory report: Maximum memory size now 310,673 MB at UTC 2026.12.30 11:52:09.249
+\# Thread usage report: 66 active threads, active load 1.00 at UTC 2026.12.30 11:52:09.249
 \o SCH OR6_128x8 (0 0)
 \o Getting schematic propert bagGetting schematic propert bagLoading drdEdit.cxt 
 \o Loading soi.cxt 
@@ -143,8 +143,7 @@
 \o Loading asst.cxt 
 \o Loading simui.cxt 
 \o Loading hsm.cxt 
-\# Memory report: using         649 MB, process size 1,918 MB at UTC 2026.12.26 18:05:43.025
-\o Getting layout propert bagGetting layout propert bagExtraction started at Sat Dec 26 18:05:43 2026
+\o Getting layout propert bagGetting layout propert bagExtraction started at Wed Dec 30 11:52:11 2026
 \o 
 \o Validating hierarchy instantiation for:
 \o library: CHECK
@@ -193,14 +192,14 @@
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
 \o 0 cap ivpcell NCSU_Analog_Parts parasitics created.
-\o Extraction started.......Sat Dec 26 18:05:43 2026
-\o            completed ....Sat Dec 26 18:05:45 2026
-\o     CPU TIME = 00:00:02  TOTAL TIME = 00:00:02
+\o Extraction started.......Wed Dec 30 11:52:11 2026
+\o            completed ....Wed Dec 30 11:52:14 2026
+\o     CPU TIME = 00:00:02  TOTAL TIME = 00:00:03
 \o *********   Summary of rule violations for cell "OR6_128x8 layout"   *********
 \o    Total errors found: 0
 \o 
 \o saving rep CHECK/OR6_128x8/extracted
 \o Getting layout propert bagGetting layout propert bagLoading techComp.cxt 
 \o Getting layout propert bag
-\# Memory report: on exit            697 MB, process size 1,966 MB at UTC 2026.12.26 18:05:47.379
-\# Memory report: peak usage         697 MB, process size 1,966 MB
+\# Memory report: on exit            701 MB, process size 1,970 MB at UTC 2026.12.30 11:52:16.312
+\# Memory report: peak usage         701 MB, process size 1,970 MB
