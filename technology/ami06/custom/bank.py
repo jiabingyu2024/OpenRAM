@@ -88,9 +88,12 @@ class Bank:
             or OPTS.num_spare_rows
         ):
             raise ValueError("This port characterizes TT at 5 V and 27 C, no spares or PEX")
+        self.mux8 = self.words_per_row == 8
+        if self.mux8 and (self.num_words, self.word_size, self.num_rows, self.num_cols) != (256, 8, 32, 64):
+            raise ValueError("8:1 mux requires a single 256x8 array")
         if (
             self.num_banks != 1
-            or self.words_per_row != 1
+            or self.words_per_row not in (1, 8)
             or self.num_rows not in (16, 32, 64, 128, 256)
             or self.word_size not in (2, 4, 8)
             or self.write_size != self.word_size
@@ -143,14 +146,14 @@ class Bank:
             "core",
             [[Tile(cell, False)], [Tile(cell, True)]],
             self.num_rows,
-            self.word_size,
+            self.num_cols,
             "bit_r{}_c{}",
         )
         self.pattern.connect_array()
         self.bit = bitcell()
         self.dec = []
         for row in range(self.num_rows):
-            for col in range(self.word_size):
+            for col in range(self.num_cols):
                 inst = self.cell_inst[row, col]
                 self.lines.append("X%s %s A6_BIT" % (inst.name, " ".join(inst.pins)))
             self.dec.append(self.decoder(row))
@@ -172,23 +175,24 @@ class Bank:
                 g("TG", i + "f", i, en[::-1])
 
         for j in range(self.word_size):
-            if j % 2 == 0:
+            if j % (8 if self.mux8 else 2) == 0:
                 g = newrow()
             k = str(j)
             # Two switched precharge paths, complementary write gates,
             # full-swing differential sensing into an SR latch.
-            for bl, data in [("bl" + k, "dp" + k), ("br" + k, "dn" + k)]:
+            bl_l, bl_r = (("ml" + k, "mr" + k) if self.mux8 else ("bl" + k, "br" + k))
+            for bl, data in [(bl_l, "dp" + k), (bl_r, "dn" + k)]:
                 g("TG", "vdd", bl, ("pre", "preb"))
                 for _ in range(2):
                     g("TG", data, bl, ("write", "writeb"))
             for _ in range(2):
                 g("INV", "d" + k, "dn" + k)
                 g("INV", "dn" + k, "dp" + k)
-            g("NAND", "bl" + k, "qn" + k, "q" + k)
-            g("NAND", "br" + k, "q" + k, "qn" + k)
+            g("NAND", bl_l, "qn" + k, "q" + k)
+            g("NAND", bl_r, "q" + k, "qn" + k)
             g("INV", "qn" + k, self.dout[j])
         for j, d in enumerate(self.din + self.addr + ["csb0", "web0"]):
-            if j % 4 == 0:
+            if j % (16 if self.mux8 else 4) == 0:
                 g = newrow()
             q = (
                 "d" + d[5:]
@@ -196,7 +200,8 @@ class Bank:
                 else "a" + d[6:] if d in self.addr else "csn" if d == "csb0" else "wen"
             )
             dff(g, d, q)
-        g = newrow()
+        if not self.mux8:
+            g = newrow()
         # Disable write directly from clock, before FF outputs update.
         # Low-transparent latch holds the selected clock enable through high phase.
         g("INV", "clk0", "clkb")
@@ -207,14 +212,15 @@ class Bank:
         for _ in range(4):
             g("NAND", "clk0", "gclkb", "sel")
             g("INV", "gclkb", "gclk")
-        g = newrow()
+        if not self.mux8:
+            g = newrow()
         g("NOR", "csn", "canwrite", "wen")
         g("INV", "canwrite", "nowrite")
         for _ in range(4):
             g("NOR", "clk0", "write", "nowrite")
             g("INV", "write", "writeb")
         # Keep the bitlines charged between requests.
-        for _ in range(3):
+        for _ in range(12 if self.mux8 else 3):
             g("NOR", "clk0", "preb", "csn")
             g("INV", "preb", "pre")
         g = newrow()
@@ -222,38 +228,69 @@ class Bank:
             g("NOR", "clk0", "en", "csn")
         for j in range(self.addr_size):
             g("INV", "a%d" % j, "an%d" % j)
+        if self.mux8:
+            self.make_select(g)
         for i, c in enumerate(self.periph):
             self.devices(c, "p%d_" % i)
+
+    def make_select(self, g):
+        # Column 8*bit + way. Select only during the active half-cycle.
+        for way in range(8):
+            def rail(i):
+                return ("a" if (way >> i) & 1 else "an") + str(i)
+            pair, third = "pair%d" % way, "third%d" % way
+            s, sb = "ys%d" % way, "ysb%d" % way
+            g("NAND", rail(0), pair, rail(1))
+            g("NAND", rail(2), third, "en")
+            for _ in range(3):
+                g("NOR", pair, s, third)
+                g("INV", s, sb)
+        # Pitch-matched rows of precharge and bidirectional differential switches.
+        self.switches = []
+        for phase in ("charge", "mux"):
+            c = Cell()
+            for col in range(64):
+                bit, way = divmod(col, 8)
+                control = ("ys%d" % way, "ysb%d" % way)
+                pre = phase == "charge"
+                c.gate("TG", "bl%d" % col, "vdd" if pre else "ml%d" % bit,
+                       ("pre", "preb") if pre else control)
+                c.gate("TG", "vdd" if pre else "mr%d" % bit, "br%d" % col,
+                       ("pre", "preb") if pre else control)
+            self.devices(c, phase)
+            self.switches.append(c)
 
     def decoder(self, row):
         c = Cell()
         c.bus = {}
         last = None
-        for i in range(self.addr_size + 1):
+        for i in range(self.row_addr_size + 1):
+            bit = i + self.col_addr_size
             name = "r%d_%d" % (row, i)
-            if i == self.addr_size:
+            if i == self.row_addr_size:
                 net = "en"
                 c.bus[net] = c.w + 2.4
                 y = "wl%d" % row
             else:
-                net = ("a" if (row >> i) & 1 else "an") + str(i)
-                c.bus["a%d" % i] = c.w + 2.4
-                c.bus["an%d" % i] = c.w + 4.8
+                net = ("a" if (row >> i) & 1 else "an") + str(bit)
+                c.bus["a%d" % bit] = c.w + 2.4
+                c.bus["an%d" % bit] = c.w + 4.8
                 y = name
             c.w += 7.2
             # Alternate complemented partial products, exploiting both address rails.
-            if i < self.addr_size and i % 2:
-                comp = ("an" if (row >> i) & 1 else "a") + str(i)
+            if i < self.row_addr_size and i % 2:
+                comp = ("an" if (row >> i) & 1 else "a") + str(bit)
                 c.gate("NOR", last, y, comp)
                 last = y
             else:
-                if i == self.addr_size and i % 2:
+                if i == self.row_addr_size and i % 2:
                     c.gate("INV", last, name + "p")
                     last = name + "p"
                 c.gate("NAND", last or net, name + "n", net)
                 last = name + "n"
-                if i == self.addr_size:
-                    c.gate("INV", last, y)
+                if i == self.row_addr_size:
+                    for _ in range(4 if self.mux8 else 1):
+                        c.gate("INV", last, y)
         self.devices(c, "r%d_" % row)
         return c
 
@@ -297,6 +334,31 @@ class Bank:
                     self.rect(51, x - 0.6, min(t, a) - 0.6, x + 0.6, max(t, a) + 0.6)
         return y + 3 * len(tracks) + 3, drops
 
+    def route_switches(self, xb, h, y):
+        # M2 bitline spines run through the precharger to the selector.
+        # No global track is allocated for any of the 128 local lines.
+        for idx, c in enumerate(self.switches):
+            pads = defaultdict(list)
+            for name, points in c.ports.items():
+                for x, t in points:
+                    if name == "vdd":
+                        c.rect(49, x - 0.6, t, x + 0.6, H)
+                        continue
+                    c.square(50, x, t, 0.3)
+                    if name.startswith(("bl", "br")):
+                        assert abs(x - (24 * int(name[2:]) + (2.4 if name[1] == "l" else 21.6))) < 1e-5
+                        if idx:
+                            self.rect(51, xb+x-0.6, h, xb+x+0.6, y+t+0.6)
+                    else:
+                        pads[name].append((xb+x, y+t))
+            self.strap_row(y)
+            self.strap_row(y, True)
+            key = ("A6_PRE64", "A6_MUX8")[idx]
+            self.cells[key] = c.body
+            self.body.extend(ref(key, xb, y))
+            y, _ = self.channel(pads, y + H + 3.6)
+        return y
+
     def create_layout(self):
         self.pattern.place_array()
         self.cells["A6_BIT"] = self.bit.body
@@ -310,6 +372,10 @@ class Bank:
             | set(self.dec[0].bus)
             | set("b%s%d" % (a, j) for a in "lr" for j in range(self.word_size))
         )
+        if self.mux8:
+            extern = set(self.pins) | set(self.dec[0].bus)
+            for c in self.switches:
+                extern.update(n for n in c.ports if not n.startswith(("bl", "br")))
         crossing = sorted((extern | {n for n, v in uses.items() if v > 1}) - {"vdd", "gnd"})
         self.bus = {n: 12 + i * 2.4 for i, n in enumerate(crossing)}
         x0 = 12 + len(crossing) * 2.4
@@ -346,10 +412,12 @@ class Bank:
         pads = defaultdict(list)
         for n, x in self.dec[0].bus.items():
             pads[n].append((x0 + x, 0.6))
-        for j in range(self.word_size):
+        for j in range(0 if self.mux8 else self.word_size):
             pads["bl%d" % j].append((xb + 24 * j + 2.4, h))
             pads["br%d" % j].append((xb + 24 * j + 21.6, h))
         y, _ = self.channel(pads, h + 4.2)
+        if self.mux8:
+            y = self.route_switches(xb, h, y)
         for i, c in enumerate(self.periph):
             pads = defaultdict(list)
             for n, points in c.ports.items():
@@ -386,7 +454,8 @@ class Bank:
         return dict(
             name=self.name,
             ports=self.coords,
-            rows=self.num_rows,
+            rows=self.num_words,
+            **(dict(array_rows=self.num_rows, array_cols=self.num_cols, words_per_row=8) if self.mux8 else {}),
             bits=self.word_size,
             inputs=self.inputs,
             outputs=self.dout,
@@ -430,6 +499,9 @@ class Bank:
 
         abstract(meta, base)
         verilog(meta, base)
+        if self.mux8:
+            from openram.mux8 import qualify
+            return qualify(base, meta, OPTS.openram_tech)
         if os.environ.get("AMI06_GRID", "0") == "1":
             sweep = [(l, s) for s in [0.1, 0.6, 2.4] for l in [0.01, 0.08, 0.5]]
         else:

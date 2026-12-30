@@ -9,6 +9,7 @@ def run(base, load=0.08, slew=0.6, period=100):
     meta = json.loads(base.with_suffix(".json").read_text())
     n = meta["bits"]
     last = meta["rows"] - 1
+    rows, cols = meta.get("array_rows", last + 1), meta.get("array_cols", n)
     data_mask = (1 << n) - 1
     a = 0x55 & data_mask
     b = a ^ data_mask
@@ -41,9 +42,15 @@ def run(base, load=0.08, slew=0.6, period=100):
     deck += "simulator lang=spice\n"
     net = base.with_suffix(".sp").read_text().splitlines()
     deck += "\n".join(net[:-1]) + "\n"
-    for j in range(n):
+    for j in range(cols):
         for k in ("bl", "br"):
-            deck += "C%s%d %s%d gnd %gp\n" % (k, j, k, j, 0.0001392 * (36.6 * (last + 1) + 300))
+            deck += "C%s%d %s%d gnd %gp\n" % (k, j, k, j, 0.0001392 * (36.6 * rows + 300))
+    if "array_cols" in meta:
+        for j in range(n):
+            for k in ("ml","mr"):
+                deck += "C%s%d %s%d gnd 0.30p\n" % (k,j,k,j)
+        for j in range(rows):
+            deck += "Cwl%d wl%d gnd 0.214p\n" % (j,j)
     deck += net[-1] + "\nsimulator lang=spectre\n"
     deck += "opts options temp=27 reltol=1e-4 iabstol=1e-13\nVdd (v 0) vsource dc=5\n"
     ports = meta["inputs"] + meta["outputs"]
@@ -76,8 +83,8 @@ def run(base, load=0.08, slew=0.6, period=100):
         deck += "]\n"
     for k in meta["outputs"]:
         deck += "C" + k + " (" + k + " 0) capacitor c=%gp\n" % load
-    for r in range(last + 1):
-        for j in range(n):
+    for r in range(rows):
+        for j in range(cols):
             deck += "ic Xmem.Xbit_r%d_c%d.s=0 Xmem.Xbit_r%d_c%d.sn=5\n" % (r, j, r, j)
     deck += "tr tran stop=%gn maxstep=1n method=gear2only\n" % (period * len(ops))
     deck += (

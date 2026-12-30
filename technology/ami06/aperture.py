@@ -1,4 +1,4 @@
-"""Capture tests on the complete 64x8 transistor netlist, times in ns."""
+"""Capture tests on the complete 64x8 or multiplexed 256x8 transistor netlist, times in ns."""
 
 from pathlib import Path
 import json, bisect, subprocess, sys
@@ -15,7 +15,7 @@ def measure(base, slew):
     deck = raw.split("Vclk0 (")[0]
     meta = json.loads(base.with_suffix(".json").read_text())
     groups = {
-        "word": ["wen"] + ["a%d" % i for i in range(6)] + ["d%d" % i for i in range(8)],
+        "word": ["wen"] + ["a%d" % i for i in range(meta["rows"].bit_length() - 1)] + ["d%d" % i for i in range(8)],
         "select": ["csn", "gclk"],
     }
     samples = []

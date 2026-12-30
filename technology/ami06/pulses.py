@@ -14,8 +14,11 @@ def test(base):
     cycles = []
     t = 15
     # For each point write complementary words, read both, then reverse data.
+    widths = [16, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2]
+    if meta.get("words_per_row") == 8:
+        widths = [20, 16, 12, 10, 8]
     for mode in ["high", "low", "both"]:
-        for width in [16, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2]:
+        for width in widths:
             high = 20 if mode == "low" else width
             low = 20 if mode == "high" else width
             for j in range(4):
@@ -82,7 +85,7 @@ def test(base):
         idx = bisect.bisect_left(traces["time"], (time + hi + lo - 0.6) * 1e-9)
         q = [traces[k][idx] for k in meta["outputs"]]
         passed = all((v > 4.5 if (value >> i) & 1 else v < 0.5) for i, v in enumerate(q))
-        checks.append(dict(mode=mode, high=hi, low=lo, addr=63 * addr, value=value, ok=passed, q=q))
+        checks.append(dict(mode=mode, high=hi, low=lo, addr=(meta["rows"] - 1) * addr, value=value, ok=passed, q=q))
         print(mode, hi, lo, addr, passed)
     (wd / "checks.json").write_text(json.dumps(checks, indent=1))
     assert all(c["ok"] for c in checks if min(c["high"], c["low"]) >= 16)

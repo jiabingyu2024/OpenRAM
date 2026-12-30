@@ -2,6 +2,14 @@
 
 这是基于 VLSIDA/OpenRAM 1.2.50 的课程移植。以 AMI06 三层金属、5 V、27 ℃ 为目标，在官方入口下生成**包括存储位和外围电路的单个硬宏**。[TinyMIPS 接入分支](https://github.com/jiabingyu2024/TinyMIPS/tree/ami06-openram) 使用四颗 OR6_64x8。
 
+## 单宏 256×8 列复用
+
+在本分支根目录执行 `AMI06_WPR=8 AMI06_OUT=release8 bash technology/ami06/regress.sh 256`。使用空的输出目录和下述依赖。只支持单端口、8 位整字、256 字这一种 8:1 组织。默认 WPR=1 仍使用原来的流程。
+
+[bank.py](custom/bank.py) 生成 OR6_256x8_M8。地址高五位选 32 行之一，低三位选一路传输门。每位对应八对局部位线，物理列号为 8 × 数据位号 + 列选值。A6_PRE64 预充局部位线，A6_MUX8 将其双向接到八对公共线。元数据 rows 沿用逻辑字数，array_rows 和 array_cols 表示物理阵列。
+
+[mux8.py](mux8.py) 调度 Diva、九点 Spectre、输入边界、脉宽和 [同排行为测试](selection.py)。回归脚本随后执行全地址数字测试与证据收集。晶体管模型另给公共线和字线分别加 0.30 pF 与 0.214 pF 集总电容，不含完整寄生。当前[结果](proof/OR6_256x8_M8/)为 1944 × 2022.6 µm，DRC 0，LVS 匹配 14784 管。39 拍定向测试逐拍检查第 15 行 64 个节点、独热列选、相邻行切换及取消片选。低相缩至 8 ns 会读错，10 MHz 下每相为 50 ns。336 组捕获边界和 30 组脉宽包括越界失败。以下五档和 64×8 数据均指 WPR=1。
+
 ## 运行
 
 在 OpenRAM 根目录下执行。需有课程服务器的 Cadence 许可、有效 X11 会话、tcsh、Python 3.6 和可执行的 python3。脚本使用课程的 NCSU CDK 1.6.0.beta 和 IC_Design_F26 环境，不随仓库分发。移到另一台服务器时同时检查 [verify.csh](verify.csh)、[regress.sh](regress.sh) 的工具路径，以及 AMI06_CDK 模型目录。

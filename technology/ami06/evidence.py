@@ -46,7 +46,7 @@ def collect(base, out):
     for ext in [".gds", ".lef", ".sp", ".lvs.sp", ".v", ".lib", ".json"]:
         p = base.with_suffix(ext)
         hashes[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
-    if name == "OR6_64x8":
+    if name in ("OR6_64x8", "OR6_256x8_M8"):
         from aperture import collect as capture_bounds, SLEWS
 
         f = base.with_suffix(".aperture.json")
@@ -56,7 +56,19 @@ def collect(base, out):
         pulse = base.parent / "pulses"
         assert "spectre completes with 0 errors" in read(pulse / "log")
         rows = json.loads(read(pulse / "checks.json"))
-        assert len(rows) == 66 and all(r["ok"] for r in rows if min(r["high"], r["low"]) >= 16)
+        assert len(rows) == (30 if name.endswith("_M8") else 66)
+        assert all(r["ok"] for r in rows if min(r["high"], r["low"]) >= (10 if name.endswith("_M8") else 16))
+        if name.endswith("_M8"):
+            assert devices == 14784 and re.search(r"active\s+14784\s+14784", lvs)
+            assert (meta["array_rows"], meta["array_cols"], meta["words_per_row"]) == (32,64,8)
+            assert {(r["slew"],r["load"]) for r in metrics} == {
+                (s,l) for s in SLEWS for l in (.01,.08,.5)}
+            sel = base.parent / "selection"
+            checks = json.loads(read(sel/"checks.json"))
+            assert len(checks) == 39 and all(t["q"] == t["expected"] for t in checks)
+            assert "spectre completes with 0 errors" in read(sel/"log")
+            cp(sel/"checks.json", "selection.json")
+            cp(sel/"log", "selection.log")
         cp(pulse / "checks.json", "pulses.json")
         cp(pulse / "log", "pulses.log")
         for slew in SLEWS:
@@ -75,6 +87,8 @@ def collect(base, out):
         spectre_points=len(metrics),
         sha256=hashes,
     )
+    if name.endswith("_M8"):
+        record.update(array_rows=32, array_cols=64, words_per_row=8)
     (out / "summary.json").write_text(json.dumps(record, indent=2) + "\n")
     print(name, devices, len(metrics))
 
@@ -82,5 +96,5 @@ def collect(base, out):
 if __name__ == "__main__":
     src, dest = map(Path, sys.argv[1:3])
     for d in sys.argv[3:] or ("16", "32", "64", "128", "256"):
-        macro = "OR6_" + d + "x8"
+        macro = "OR6_" + d + "x8" if d.isdigit() else d
         collect(src / macro / macro, dest / macro)
