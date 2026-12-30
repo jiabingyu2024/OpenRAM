@@ -21,6 +21,10 @@ def collect(base, out):
     cp(digital, "digital.log")
     folders = sorted(base.parent.glob("diva.*"), key=lambda p: p.stat().st_mtime)
     run = folders[-1]
+    imported = read(run / "import.log")
+    assert not re.search(r"XSTRM-(25|36)\)", imported)
+    assert re.search(r"Rectangles:\s+[1-9]\d*", imported)
+    cp(run / "import.log", "import.log")
     drc = read(run / "drc.log")
     assert "Total errors found: 0\n" in drc and name + " markerShapes=0" in drc
     assert "SCH " + name + " (0 0)" in read(run / "build.log")

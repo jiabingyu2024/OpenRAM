@@ -23,6 +23,10 @@ DEPTH=64 BITS=8 AMI06_GRID=1 python3.6 sram_compiler.py technology/ami06/config.
 
 单次默认输出到 output/OR6_64x8，回归脚本默认写到 release/ 下。每颗宏包含 GDS、LEF、SPICE、LVS SPICE、Verilog、Liberty、几何元数据和 measurements.json。后两种 SPICE 用同一电路。config.py 关闭上游通用验证调度，独立的 Cadence Diva 阶段默认开启。设置 AMI06_DIVA=0 会跳过物理验证，不能据此认定通过。
 
+### 检查 GDS 导入
+
+从 Windows 传输到课程服务器时，确保 in.map 使用 LF 换行。旧版 Git 属性可能将它导出为 CRLF。该环境下 strmin 遇到无效映射时仍可能返回 0，Diva 也可能对没有有效几何的层级报告零错误。检查 import.log 中的 Rectangles 计数以及 XSTRM-25 和 XSTRM-36。当前 AMI06 生成器用矩形构建版图，验证和证据收集均拒绝零矩形或丢层的导入。再核对提取日志和 LVS 的两侧有效器件数。
+
 ## 哪些部分来自 OpenRAM
 
 [compiler/sram.py](../../compiler/sram.py) 在工艺声明 bank_implementation 时选择专用实现。其余工艺保留原来的 sram_1bank 路径。配置解析、sram_config、factory、pattern 的阵列实例化、连接和排布仍由 OpenRAM 执行。[tech/tech.py](tech/tech.py) 提供层栈、单位、器件映射和所需的规则子集。完整几何检查使用课程 Diva 规则。

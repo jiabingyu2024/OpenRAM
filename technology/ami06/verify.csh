@@ -18,6 +18,11 @@ echo "SOFTINCLUDE $CDK_DIR/cdssetup/cds.lib" >> cds.lib
 echo "DEFINE UofU_TechLib_ami06 $CDK_DIR/lib/UofU_TechLib_ami06" >> cds.lib
 strmin -library CHECK -attachTechFileOfLib UofU_TechLib_ami06 -strmFile ../$1.gds -case preserve -layerMap $root/technology/ami06/in.map -logFile import.log > import.out
 if ($status != 0) exit 1
+# An invalid layer map can leave only empty instances while strmin returns 0.
+grep -Eq 'XSTRM-(25|36)\)' import.log
+if ($status == 0) exit 1
+grep -Eq 'Rectangles:[[:space:]]+[1-9][0-9]*' import.log
+if ($status != 0) exit 1
 virtuoso -restore $root/technology/ami06/drc.il -log drc.log > drc.out
 grep -E 'Total errors|MARKER|END_DRC|Error' drc.log | head -15
 grep -q 'Total errors found: 0$' drc.log || exit 1
