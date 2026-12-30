@@ -9,7 +9,7 @@ for cmd in python3.6 python3 irun spectre tcsh; do command -v "$cmd"; done
 if [ "${AMI06_WPR:-1}" = 8 ]; then
     if [ "$#" -gt 1 ] || [ "${1:-256}" != 256 ]; then exit 2; fi
     export DEPTH=256
-    name=OR6_256x8_M8
+    name=OR6_256x8_LP_M8
     test ! -e "$AMI06_OUT/$name" || { echo "Choose an empty AMI06_OUT"; exit 1; }
     python3.6 sram_compiler.py technology/ami06/config.py
     python3.6 technology/ami06/test.py "$AMI06_OUT/$name/$name"

@@ -46,7 +46,7 @@ def collect(base, out):
     for ext in [".gds", ".lef", ".sp", ".lvs.sp", ".v", ".lib", ".json"]:
         p = base.with_suffix(ext)
         hashes[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
-    if name in ("OR6_64x8", "OR6_256x8_M8"):
+    if name in ("OR6_64x8", "OR6_256x8_LP_M8"):
         from aperture import collect as capture_bounds, SLEWS
 
         f = base.with_suffix(".aperture.json")
@@ -59,7 +59,7 @@ def collect(base, out):
         assert len(rows) == (30 if name.endswith("_M8") else 66)
         assert all(r["ok"] for r in rows if min(r["high"], r["low"]) >= (10 if name.endswith("_M8") else 16))
         if name.endswith("_M8"):
-            assert devices == 14784 and re.search(r"active\s+14784\s+14784", lvs)
+            assert devices == 16410 and re.search(r"active\s+16410\s+16410", lvs)
             assert (meta["array_rows"], meta["array_cols"], meta["words_per_row"]) == (32,64,8)
             assert {(r["slew"],r["load"]) for r in metrics} == {
                 (s,l) for s in SLEWS for l in (.01,.08,.5)}
@@ -88,7 +88,7 @@ def collect(base, out):
         sha256=hashes,
     )
     if name.endswith("_M8"):
-        record.update(array_rows=32, array_cols=64, words_per_row=8)
+        record.update(array_rows=32, array_cols=64, words_per_row=8, local_word_bits=8)
     (out / "summary.json").write_text(json.dumps(record, indent=2) + "\n")
     print(name, devices, len(metrics))
 

@@ -147,7 +147,7 @@ def liberty(m, base, records, bounds=None):
                     % (cond, ref[k + "_pj"])
                 )
         else:
-            # Only 64x8 has measured constraints. Other geometries retain estimates.
+            # Use measured constraints on the 64x8 and segmented 256x8 macros.
             group = "select" if n == "csb0" else "word"
             for mode, default in [("setup", 5), ("hold", 3)]:
                 value = bounds[group + "_" + mode] if bounds else default

@@ -44,6 +44,8 @@ def exercise(base):
     deck += "tr tran stop=%dn maxstep=1n method=gear2only\n" % (period * len(ops))
     stored = ["Xmem.Xbit_r15_c%d.s" % j for j in range(64)]
     controls = ["Xmem.ys%d" % i for i in range(8)] + ["Xmem.wl15","Xmem.wl16","Xmem.write","Xmem.gclk"]
+    local = ["Xmem.lw%d_%d"%(r,w) for r in (15,16) for w in range(8)]
+    controls += local
     deck += "save " + " ".join(meta["outputs"] + controls + stored) + "\n"
     (wd/"job.scs").write_text(deck)
     with (wd/"log").open("w") as out:
@@ -78,16 +80,19 @@ def exercise(base):
         assert q == expected, (i,addr,q,expected)
         assert select == (0 if op=="i" else 1 << (addr%8)), (i,select)
         assert wl == [int(op!="i" and addr//8 == j) for j in (15,16)]
+        fired = [j+120 for j,net in enumerate(local) if logic(net,t)]
+        assert fired == ([] if op=="i" else [addr]), (i,fired)
+        assert not any(logic(net,t-68) for net in local)
         assert logic("Xmem.write",t) == (op=="w")
         assert logic("Xmem.gclk",t-68) == (op!="i")
         assert not any(logic("Xmem.ys%d"%j,t-68) for j in range(8))
         # A half-selected low node may rise above 0.5 V during a read.
         # Record the sampled levels separately from full-swing bus tests.
         values = [sample(net,t) for net in stored]
-        words = [sum(int(values[8*j+k]>2.5)<<j for j in range(8)) for k in range(8)]
+        words = [sum(int(values[8*k+j]>2.5)<<j for j in range(8)) for k in range(8)]
         assert words == mem[120:128], (i,words,mem[120:128])
         result.append(dict(cycle=i,op=op,addr=addr,din=din,q=q,expected=expected,
-                           select=select,wl=wl,row15=words,
+                           select=select,wl=wl,local=fired,row15=words,
                            max_low=max((v for v in values if v<2.5),default=None),
                            min_high=min((v for v in values if v>2.5),default=None)))
     (wd/"checks.json").write_text(json.dumps(result,indent=2)+"\n")

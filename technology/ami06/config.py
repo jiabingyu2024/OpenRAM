@@ -16,5 +16,5 @@ temperatures = [27]
 supply_voltages = [5.0]
 output_name = "OR6_%dx%d" % (num_words, word_size)
 if words_per_row == 8:
-    output_name += "_M8"
+    output_name += "_LP_M8"
 output_path = os.environ.get("AMI06_OUT", "output") + "/" + output_name

@@ -131,7 +131,8 @@ class Bank:
         self.insts[-1].pins = pins
 
     def get_bitcell_pins(self, row, col):
-        return ["bl%d" % col, "br%d" % col, "wl%d" % row, "vdd", "gnd"]
+        wordline = "lw%d_%d" % (row, col//8) if self.mux8 else "wl%d" % row
+        return ["bl%d" % col, "br%d" % col, wordline, "vdd", "gnd"]
 
     def devices(self, c, pre="", local=()):
         for line in c.sp:
@@ -157,6 +158,13 @@ class Bank:
                 inst = self.cell_inst[row, col]
                 self.lines.append("X%s %s A6_BIT" % (inst.name, " ".join(inst.pins)))
             self.dec.append(self.decoder(row))
+            if self.mux8:
+                for way in range(8):
+                    driver = Cell()
+                    suffix = "%d_%d" % (row,way)
+                    driver.gate("NAND", "wl%d" % row, "ln"+suffix, "ys%d" % way)
+                    driver.gate("INV", "ln"+suffix, "lw"+suffix)
+                    self.devices(driver, "seg"+suffix+"_")
         self.periph = []
 
         def newrow():
@@ -220,7 +228,7 @@ class Bank:
             g("NOR", "clk0", "write", "nowrite")
             g("INV", "write", "writeb")
         # Keep the bitlines charged between requests.
-        for _ in range(12 if self.mux8 else 3):
+        for _ in range(3):
             g("NOR", "clk0", "preb", "csn")
             g("INV", "preb", "pre")
         g = newrow()
@@ -234,7 +242,7 @@ class Bank:
             self.devices(c, "p%d_" % i)
 
     def make_select(self, g):
-        # Column 8*bit + way. Select only during the active half-cycle.
+        # Column 8*way + bit. Select only during the active half-cycle.
         for way in range(8):
             def rail(i):
                 return ("a" if (way >> i) & 1 else "an") + str(i)
@@ -242,7 +250,7 @@ class Bank:
             s, sb = "ys%d" % way, "ysb%d" % way
             g("NAND", rail(0), pair, rail(1))
             g("NAND", rail(2), third, "en")
-            for _ in range(3):
+            for _ in range(6):
                 g("NOR", pair, s, third)
                 g("INV", s, sb)
         # Pitch-matched rows of precharge and bidirectional differential switches.
@@ -250,13 +258,15 @@ class Bank:
         for phase in ("charge", "mux"):
             c = Cell()
             for col in range(64):
-                bit, way = divmod(col, 8)
+                way, bit = divmod(col, 8)
+                if bit == 0:
+                    c.w += 24  # reserve one local wordline driver pitch
                 control = ("ys%d" % way, "ysb%d" % way)
                 pre = phase == "charge"
                 c.gate("TG", "bl%d" % col, "vdd" if pre else "ml%d" % bit,
-                       ("pre", "preb") if pre else control)
+                       control[::-1] if pre else control)
                 c.gate("TG", "vdd" if pre else "mr%d" % bit, "br%d" % col,
-                       ("pre", "preb") if pre else control)
+                       control[::-1] if pre else control)
             self.devices(c, phase)
             self.switches.append(c)
 
@@ -346,11 +356,14 @@ class Bank:
                         continue
                     c.square(50, x, t, 0.3)
                     if name.startswith(("bl", "br")):
-                        assert abs(x - (24 * int(name[2:]) + (2.4 if name[1] == "l" else 21.6))) < 1e-5
+                        assert abs(x - (24 * (int(name[2:]) + int(name[2:])//8 + 1) + (2.4 if name[1] == "l" else 21.6))) < 1e-5
                         if idx:
                             self.rect(51, xb+x-0.6, h, xb+x+0.6, y+t+0.6)
                     else:
                         pads[name].append((xb+x, y+t))
+            if idx == 0:
+                for way in range(8):
+                    pads["ys%d" % way].append((xb + 216*way + 8.4, 0.6))
             self.strap_row(y)
             self.strap_row(y, True)
             key = ("A6_PRE64", "A6_MUX8")[idx]
@@ -358,6 +371,28 @@ class Bank:
             self.body.extend(ref(key, xb, y))
             y, _ = self.channel(pads, y + H + 3.6)
         return y
+
+    def local_wordlines(self, xb):
+        # Every ninth 24 um slot is a NAND/inverter pair. Its M2 select
+        # traverses all 32 rows. M3 global decode passes below the local WL.
+        c = Cell()
+        c.gate("NAND", "row", "inv", "sel")
+        c.gate("INV", "inv", "local")
+        assert c.w == 24
+        c.wire("row", 5.1, True)
+        c.wire("sel")
+        c.wire("inv", 22.5)
+        c.wire("local", 10.5)
+        c.rect(62, 20.4, 9.6, 24, 11.4)
+        self.cells["A6_LOCAL_WL"] = c.body
+        for r in range(32):
+            y = H*(r + r%2)
+            for way in range(8):
+                self.body.extend(ref("A6_LOCAL_WL", xb + 216*way, y, bool(r%2)))
+            t = y + (-5.1 if r%2 else 5.1)
+            u = y + (-10.5 if r%2 else 10.5)
+            self.rect(62, xb-0.9, min(t,u)-0.9, xb+0.9, max(t,u)+0.9)
+            self.rect(62, xb, t-0.9, xb+216*7+24, t+0.9)
 
     def create_layout(self):
         self.pattern.place_array()
@@ -380,11 +415,14 @@ class Bank:
         self.bus = {n: 12 + i * 2.4 for i, n in enumerate(crossing)}
         x0 = 12 + len(crossing) * 2.4
         xb = x0 + self.dec[0].w
+        if self.mux8:
+            self.width += 8 * 24
+            self.local_wordlines(xb)
         self.W = (
             math.ceil((max(x0 + max(c.w for c in self.periph), xb + self.width) + 6) / 2.4) * 2.4
         )
         for inst in self.insts:
-            self.body.extend(ref("A6_BIT", xb + inst.x, inst.y, bool(inst.mirror)))
+            self.body.extend(ref("A6_BIT", xb + inst.x + (24 * (int(round(inst.x/24))//8+1) if self.mux8 else 0), inst.y, bool(inst.mirror)))
         for r, c in enumerate(self.dec):
             for n in list(c.ports):
                 if n in c.bus:
@@ -455,7 +493,7 @@ class Bank:
             name=self.name,
             ports=self.coords,
             rows=self.num_words,
-            **(dict(array_rows=self.num_rows, array_cols=self.num_cols, words_per_row=8) if self.mux8 else {}),
+            **(dict(array_rows=self.num_rows, array_cols=self.num_cols, words_per_row=8, local_word_bits=8) if self.mux8 else {}),
             bits=self.word_size,
             inputs=self.inputs,
             outputs=self.dout,

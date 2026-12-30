@@ -50,7 +50,12 @@ def run(base, load=0.08, slew=0.6, period=100):
             for k in ("ml","mr"):
                 deck += "C%s%d %s%d gnd 0.30p\n" % (k,j,k,j)
         for j in range(rows):
-            deck += "Cwl%d wl%d gnd 0.214p\n" % (j,j)
+            deck += "Cwl%d wl%d gnd 0.24p\n" % (j,j)
+            for way in range(8):
+                deck += "Clw%d_%d lw%d_%d gnd 0.03p\n" % (j,way,j,way)
+        # Vertical select taps cross the full array height.
+        for way in range(8):
+            deck += "Cys%d ys%d gnd 0.17p\n" % (way,way)
     deck += net[-1] + "\nsimulator lang=spectre\n"
     deck += "opts options temp=27 reltol=1e-4 iabstol=1e-13\nVdd (v 0) vsource dc=5\n"
     ports = meta["inputs"] + meta["outputs"]
