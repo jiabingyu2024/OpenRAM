@@ -1,6 +1,8 @@
 # AMI06 单端口 SRAM 编译与验证
 
-这是基于 VLSIDA/OpenRAM 1.2.50 的课程移植。以 AMI06 三层金属、5 V、27 ℃ 为目标，在官方入口下生成**包括存储位和外围电路的单个硬宏**。[TinyMIPS 接入分支](https://github.com/jiabingyu2024/TinyMIPS/tree/ami06-openram) 使用四颗 OR6_64x8。
+这是基于 VLSIDA/OpenRAM 1.2.50 的课程移植。以 AMI06 三层金属、5 V、27 ℃ 为目标，在官方入口下生成**包括存储位和外围电路的单个硬宏**。[TinyMIPS main](https://github.com/jiabingyu2024/TinyMIPS/tree/main) 的全对齐版使用一颗 **OR6_256x8_LP_M8**。四颗 OR6_64x8 是[早期对照方案](https://github.com/jiabingyu2024/TinyMIPS/tree/9773c84)。
+
+[交接入口](../../.agent/handoff/README.md) · [宏视图摘要](proof/OR6_256x8_LP_M8/summary.json) · [LVS 原始报告](proof/OR6_256x8_LP_M8/lvs.out) · [整机复跑](https://github.com/jiabingyu2024/TinyMIPS/blob/main/docs/05-lab.md)
 
 ## 单宏 256×8，分段字线与分组预充
 

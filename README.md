@@ -1,7 +1,7 @@
 ![](https://raw.githubusercontent.com/VLSIDA/OpenRAM/stable/images/OpenRAM_logo_yellow_transparent.svg)
 # OpenRAM
 
-**AMI06 branch** · [Cadence setup, supported SRAM configurations and verification logs](technology/ami06/README.md)
+**AMI06 · TinyMIPS** — [256×8 segmented 6T SRAM, Cadence setup and verification](technology/ami06/README.md) · [TinyMIPS main](https://github.com/jiabingyu2024/TinyMIPS/tree/main) · [Handoff](.agent/handoff/README.md)
 
 [![Python 3.5](https://img.shields.io/badge/Python-3.5-green.svg)](https://www.python.org/)
 [![License: BSD 3-clause](https://raw.githubusercontent.com/VLSIDA/OpenRAM/stable/images/license_badge.svg)](./LICENSE)
