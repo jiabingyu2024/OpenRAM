@@ -4,7 +4,7 @@
 
 ## 版本对应
 
-- OpenRAM 远程 `main` 与 `ami06-mux8-lp` 在本次发布时指向同一提交。宏生成代码来自 `a5accdec93cf93ca53a7acfab0bae331abc8ab5a`。发布补齐了此前被 `*.out` 忽略的 LVS 报告和交接说明。2026-12-31，OpenRAM 与 TinyMIPS 已统一使用 `main` 作为默认分支和开发主线。本机 `work/project/OpenRAM-mux8-lp` 跟踪 `origin/main`。保留历史分支 `stable`、`ami06` 和 `ami06-mux8-lp`。复现本次发布请固定 `941cac356df83fa096f255d770a102a5fa3e1009`。
+- OpenRAM 远程 `main` 与 `ami06-mux8-lp` 在本次发布时指向同一提交。宏生成代码来自 `a5accdec93cf93ca53a7acfab0bae331abc8ab5a`。发布补齐了此前被 `*.out` 忽略的 LVS 报告和交接说明。2026-12-31，OpenRAM 与 TinyMIPS 已统一使用 `main` 作为默认分支和开发主线。本机仅保留 `work/project/OpenRAM` 与 `work/project/TinyMIPS` 两个主工作树，各自跟踪 `origin/main`。从 OpenRAM 根目录访问整机工程用 `../TinyMIPS`。保留历史分支 `stable`、`ami06` 和 `ami06-mux8-lp`。复现本次发布请固定 `941cac356df83fa096f255d770a102a5fa3e1009`。
 - TinyMIPS 设计基线 `525c088`，合并到主线的提交为 `1233977`。使用一颗 `OR6_256x8_LP_M8`，1RW，32 行 × 64 列，8:1 列复用，8 位局部字线。全对齐 `lanes` 指 CPU 物理布局，和宏编译参数分开管理。
 - 历史对照有整行激活的 `f9f1a7e` 和每行一个字的 WPR=1 系列。仅把深度设成 256 会走 WPR=1。分段单宏需要显式设置 `AMI06_WPR=8`。
 
